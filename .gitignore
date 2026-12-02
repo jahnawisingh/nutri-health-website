@@ -1,5 +1,5 @@
-.env
 __pycache__/
-*.pyc
-data/restaurant.db
+*.py[cod]
+.env
 .venv/
+restaurant.db

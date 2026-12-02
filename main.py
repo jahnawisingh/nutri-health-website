@@ -3,19 +3,17 @@ from pathlib import Path
 from typing import Optional
 from fastapi import FastAPI, HTTPException, Header
 from fastapi.responses import FileResponse
-from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 BASE = Path(__file__).resolve().parent
-DATA = BASE / "data"
-DB_PATH = Path(os.getenv("DATABASE_PATH", str(BASE / "data" / "restaurant.db")))
-MENU = json.loads((DATA / "menu.json").read_text(encoding="utf-8"))
+DATA = BASE
+DB_PATH = Path(os.getenv("DATABASE_PATH", str(BASE / "restaurant.db")))
+MENU = json.loads((BASE / "menu.json").read_text(encoding="utf-8"))
 ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "")
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
 
 app = FastAPI(title="Nutri × Health")
-app.mount("/static", StaticFiles(directory=BASE / "static"), name="static")
 
 def db():
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
@@ -54,7 +52,22 @@ class StockInput(BaseModel):
 
 @app.get("/")
 def home():
-    return FileResponse(BASE / "static" / "index.html")
+    return FileResponse(BASE / "index.html")
+
+@app.get("/styles.css")
+def styles():
+    return FileResponse(BASE / "styles.css", media_type="text/css")
+
+@app.get("/app.js")
+def javascript():
+    return FileResponse(BASE / "app.js", media_type="application/javascript")
+
+ALLOWED_IMAGES = {"brand-opening-poster.jpg", "brand-promo.jpg", "broccoli-paneer-salad.jpg", "sandwich.jpg", "storefront.jpg"}
+@app.get("/images/{filename}")
+def image_file(filename: str):
+    if filename not in ALLOWED_IMAGES:
+        raise HTTPException(404, "Image not found")
+    return FileResponse(BASE / filename)
 
 @app.get("/api/health")
 def health():
