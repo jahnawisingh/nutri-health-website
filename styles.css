@@ -6,3 +6,10 @@
 @media(max-width:650px){.whatsapp-fab{left:12px;bottom:12px;padding:12px 14px}.owner-fab{bottom:12px;right:12px}.whatsapp-fab span{display:none}}
 
 .stock-list{margin-top:14px;font-size:10px;color:#66715b}.stock-list-title{font-size:8px;letter-spacing:1.5px;color:#899477;margin-bottom:6px}.stock-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #e8e4d9}.stock-row b{color:#334626}
+/* Forecasting module additions */
+.field-label input[type="checkbox"]{width:auto;display:inline-block;margin-right:8px;accent-color:#1b2718}
+.forecast-results{margin-top:14px;font-size:13px;line-height:1.65;color:#495044;overflow-wrap:anywhere}
+.forecast-results table{width:100%;border-collapse:collapse;margin:10px 0;font-size:12px}
+.forecast-results th,.forecast-results td{padding:8px 6px;border-bottom:1px solid #ded9cb;text-align:left;vertical-align:top}
+.forecast-note{padding:12px;background:#f0eee4;border-left:3px solid #9aaa69;margin:10px 0}
+.forecast-results .warning{color:#795d22}

@@ -1,22 +1,36 @@
-# Nutri × Health Cafe — Flat-file Render deployment
+# Nutri × Health Cafe website + owner forecasting module
 
-All website files are intentionally kept together in one folder. There are no nested project folders.
+This is a flat-root Render project. Keep all files in the repository root; do not place them inside an extra folder.
 
-## Files
-- `main.py`: FastAPI backend and private Gemini operations assistant
-- `index.html`, `styles.css`, `app.js`: restaurant website
-- `menu.json`: 92-item menu catalogue
-- `Nutri_Health_Gemini_Dataset.xlsx`: supplied planning workbook
-- `brand-promo.jpg`, `storefront.jpg`, `broccoli-paneer-salad.jpg`, `sandwich.jpg`, `brand-opening-poster.jpg`: restaurant images
-- `requirements.txt`, `render.yaml`: Render deployment configuration
+## What's included
+- Public cafe website and menu (92 menu items from the supplied menu file)
+- Password-protected owner dashboard
+- Manual POS sales observations (there is no live POS integration)
+- Ingredient stock counts
+- Recipe/BOM entry per menu product, with an owner-verification checkbox
+- A transparent 7-day baseline estimate based on owner-entered sales records
+- Ingredient purchase estimates only when a recipe is marked verified and the stock count has the exact same unit
+- Gemini operations assistant grounded in the menu and owner-entered records
 
-## Render deployment
-1. Extract this ZIP.
-2. Upload all files inside this folder directly to the root of the GitHub repository. Do not upload the outer folder.
-3. Connect the repository to Render as a Web Service or Blueprint.
-4. Set `GEMINI_API_KEY`, `ADMIN_PASSWORD`, and `SESSION_SECRET` in Render Environment.
-5. Deploy with `pip install -r requirements.txt` and `uvicorn main:app --host 0.0.0.0 --port $PORT`.
+## Important data rules
+- Simulated workbook rows are not imported as actual sales.
+- Forecasting requires sales recorded on at least 3 distinct dates in the last 14 days.
+- The baseline is a simple average, not machine learning and not a validated prediction.
+- Recipe quantities must be confirmed by the cafe owner before marking them verified.
+- Purchase quantities are estimates. Check supplier pack sizes, wastage, safety stock and actual physical stock before ordering.
+- The POS is not connected; staff must enter daily totals manually.
 
-The backend reads `menu.json` from the same directory as `main.py`, so the earlier missing `data/menu.json` error is avoided. The app uses Render's persistent disk path from `DATABASE_PATH` for SQLite.
+## Render settings
+- Build: `pip install -r requirements.txt`
+- Start: `uvicorn main:app --host 0.0.0.0 --port $PORT`
+- Health check: `/api/health`
 
-The POS is not automatically connected. Sales and stock observations are entered manually in the private owner dashboard until a POS integration is separately implemented. Gemini only answers from the menu and owner-entered records and must not invent missing facts.
+Environment variables:
+- `GEMINI_API_KEY`: Google AI Studio API key
+- `GEMINI_MODEL`: `gemini-3.1-flash-lite` (change only to a model enabled for your key)
+- `ADMIN_PASSWORD`: private dashboard password
+- `SESSION_SECRET`: long random secret
+- `DATABASE_PATH`: `/var/data/restaurant.db` when using a Render persistent disk
+
+## Updating an existing GitHub project
+Back up the existing local repository first. Then replace the project files with the contents of this ZIP in the repository root, commit, and push. Render should deploy from the connected branch. Do not delete or reset the existing Render persistent disk/database.

@@ -85,3 +85,41 @@ $("chatForm").addEventListener("submit",async e=>{
   }catch(err){addBubble(err.message,"bot");$("chatMessage").textContent="";}
 });
 loadMenu();
+
+// Recipe/BOM and transparent seven-day baseline forecasting
+function renderRecipes(rows){
+  const el=$("recipeList");
+  el.innerHTML=rows&&rows.length?`<table><thead><tr><th>PRODUCT</th><th>INGREDIENT</th><th>QTY / UNIT</th><th>STATUS</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${escapeHtml(x.product_name)}</td><td>${escapeHtml(x.ingredient)}</td><td>${x.quantity} ${escapeHtml(x.unit)}</td><td>${x.verified?"Verified":"Unverified"}</td></tr>`).join("")}</tbody></table>`:"No recipe entries yet.";
+}
+const originalLoadRecords=loadRecords;
+loadRecords=async function(){
+  await originalLoadRecords();
+  const r=await fetch("/api/admin/summary",{headers:authHeaders()});
+  const d=await r.json();if(!r.ok)throw new Error(d.detail||"Unable to load dashboard records.");
+  $("stockList").innerHTML=d.stock&&d.stock.length?d.stock.map(x=>`<div>${escapeHtml(x.ingredient)}: <b>${x.quantity} ${escapeHtml(x.unit)}</b></div>`).join(""):"No stock counts entered yet.";
+  renderRecipes(d.recipes||[]);
+};
+$("recipeProduct").innerHTML="";
+// Menu may load asynchronously; populate both recipe and sales selectors together.
+const previousLoadMenu=loadMenu;
+loadMenu=async function(){await previousLoadMenu();if($("recipeProduct"))$("recipeProduct").innerHTML=allMenu.map(p=>`<option value="${escapeHtml(p.name)}">${escapeHtml(p.name)}</option>`).join("");};
+$("saveRecipe").addEventListener("click",async()=>{
+  const body={product_name:$("recipeProduct").value,ingredient:$("recipeIngredient").value.trim(),quantity:Number($("recipeQuantity").value),unit:$("recipeUnit").value.trim(),verified:$("recipeVerified").checked};
+  $("recipeMessage").textContent="Saving…";
+  try{if(!body.ingredient||!$("recipeQuantity").value||!body.unit)throw new Error("Enter ingredient, quantity and unit.");const r=await fetch("/api/admin/recipe",{method:"POST",headers:authHeaders(),body:JSON.stringify(body)});const d=await r.json();if(!r.ok)throw new Error(d.detail||"Could not save recipe.");$("recipeMessage").textContent="Recipe ingredient saved.";$("recipeIngredient").value="";$("recipeQuantity").value="";$("recipeUnit").value="";$("recipeVerified").checked=false;await loadRecords();}catch(e){$("recipeMessage").textContent=e.message;}
+});
+$("runForecast").addEventListener("click",async()=>{
+  $("forecastMessage").textContent="Calculating from owner-entered POS records…";
+  try{const r=await fetch("/api/admin/forecast",{headers:authHeaders()});const d=await r.json();if(!r.ok)throw new Error(d.detail||"Forecast unavailable.");
+    if(!d.ready){$("forecastResults").textContent=d.message;$("forecastMessage").textContent=`Sales dates available: ${d.dates_with_sales}`;return;}
+    let html=`<div class="forecast-note"><b>Method:</b> ${escapeHtml(d.method)}<br><b>Coverage:</b> ${escapeHtml(d.date_range.from)} to ${escapeHtml(d.date_range.to)} (${d.dates_with_sales} dates)</div>`;
+    html+='<b>Estimated product demand for 7 days</b><table><thead><tr><th>PRODUCT</th><th>AVG / DAY</th><th>7-DAY UNITS</th></tr></thead><tbody>'+d.products.map(x=>`<tr><td>${escapeHtml(x.product)}</td><td>${x.average_daily_units}</td><td>${x.estimated_7_day_units}</td></tr>`).join('')+'</tbody></table>';
+    html+='<b>Ingredient purchase estimate</b>';
+    html+=d.purchase_plan.length?'<table><thead><tr><th>INGREDIENT</th><th>EST. NEED</th><th>STOCK</th><th>EST. BUY</th></tr></thead><tbody>'+d.purchase_plan.map(x=>`<tr><td>${escapeHtml(x.ingredient)}</td><td>${x.estimated_7_day_need} ${escapeHtml(x.unit)}</td><td>${x.current_stock} ${escapeHtml(x.unit)}</td><td><b>${x.estimated_purchase_quantity} ${escapeHtml(x.unit)}</b></td></tr>`).join('')+'</tbody></table>':'<p>No purchase quantities can be calculated yet. Add verified recipes and matching current stock counts.</p>';
+    if(d.blockers.length)html+=`<div class="forecast-note warning"><b>Items not calculated:</b><br>${d.blockers.map(escapeHtml).join('<br>')}</div>`;
+    html+=`<div class="forecast-note warning">${escapeHtml(d.warning)}</div>`;
+    $("forecastResults").innerHTML=html;$("forecastMessage").textContent="Estimate generated. Review all warnings before acting.";
+  }catch(e){$("forecastMessage").textContent=e.message;}
+});
+// Re-run menu hydration after wiring the extended recipe selector.
+loadMenu();

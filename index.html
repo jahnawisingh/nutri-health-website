@@ -94,6 +94,19 @@
           <button class="button button-dark full" id="saveStock">Save stock count</button><div class="form-message" id="stockMessage"></div>
           <div class="stock-list" id="stockList">No stock counts entered yet.</div>
         </div>
+        <div class="dash-card"><h3>Verified recipe / BOM</h3><p>Enter ingredient quantities per one menu item. Mark verified only after the owner confirms the recipe and unit.</p>
+          <label class="field-label">Menu product<select id="recipeProduct"></select></label>
+          <label class="field-label">Ingredient<input id="recipeIngredient" placeholder="e.g. Paneer"></label>
+          <label class="field-label">Quantity per menu item<input type="number" min="0.001" step="0.001" id="recipeQuantity" placeholder="e.g. 80"></label>
+          <label class="field-label">Unit<input id="recipeUnit" placeholder="g, ml, pieces"></label>
+          <label class="field-label"><input type="checkbox" id="recipeVerified"> Owner-verified recipe</label>
+          <button class="button button-dark full" id="saveRecipe">Save recipe ingredient</button><div class="form-message" id="recipeMessage"></div>
+          <div class="stock-list" id="recipeList">No recipe entries yet.</div>
+        </div>
+        <div class="dash-card"><h3>7-day demand & purchase estimate</h3><p>Uses a transparent average of actual POS entries. It is not an AI prediction or live POS feed.</p>
+          <button class="button button-dark full" id="runForecast">Calculate 7-day estimate</button>
+          <div class="form-message" id="forecastMessage"></div><div class="forecast-results" id="forecastResults">At least 3 distinct dates of sales are needed.</div>
+        </div>
         <div class="dash-card"><h3>Ask the operations assistant</h3><p>Ask about known menu details and records entered in this dashboard.</p>
           <div class="chat-log" id="chatLog"><div class="chat-bubble bot">Hello. I can help with verified menu information and records you enter. I will tell you when information is not available.</div></div>
           <form id="chatForm" class="chat-form"><input id="chatInput" placeholder="Ask an operations question…" autocomplete="off"><button aria-label="Send">↑</button></form>
