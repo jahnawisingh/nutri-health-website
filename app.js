@@ -1,3 +1,4 @@
+// Nutri Health stock-list display fix — deployment marker 2026-12-03
 const $ = (id) => document.getElementById(id);
 let allMenu = [], activeCategory = "All", adminToken = null;
 
