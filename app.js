@@ -156,7 +156,7 @@ async function loadRecords() {
   // Ingredient stock: this was returned by the API but was not displayed
   // by the previous app.js version.
   const stockRows = d.stock || [];
-  const stockElement = $("stocklist");
+  const stockElement = $("stockList");
   if (stockElement) {
     stockElement.innerHTML = stockRows.length
       ? stockRows.map(x =>
@@ -172,7 +172,7 @@ async function loadRecords() {
 $("refreshRecords").addEventListener("click", () =>
   loadRecords().catch(e => {
     $("recordsTable").textContent = e.message;
-    const stockElement = $("stocklist");
+    const stockElement = $("stockList");
     if (stockElement) stockElement.textContent = e.message;
   })
 );
